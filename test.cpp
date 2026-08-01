@@ -3,6 +3,8 @@
 #include <thread>
 #include <string>
 
+// g une grosse bite
+
 using namespace std;
 
 
