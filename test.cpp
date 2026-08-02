@@ -21,10 +21,11 @@ protected:
     int hp;
     int maxhp;
     int dmg;
+    int potions;
 
 public:
-    Entity(const string& e_name, int e_hp, int e_dmg)
-        : name(e_name), hp(e_hp), maxhp(e_hp), dmg(e_dmg)
+    Entity(const string& e_name, int e_hp, int e_dmg, int e_potions)
+        : name(e_name), hp(e_hp), maxhp(e_hp), dmg(e_dmg), potions(e_potions)
     {
 
     }
@@ -52,6 +53,16 @@ public:
     int getdmg() const
     {
         return dmg;
+    }
+
+    int getpotions() const
+    {
+        return potions;
+    }
+
+    bool isPotions() const
+    {
+        return potions > 0;
     }
 
     bool isalive() const
@@ -95,17 +106,22 @@ public:
     {
         hp = maxhp;
     }
+
+    void UsedPotions()
+    {
+        potions -= 1;
+    }
 };
 
 class Player : public Entity
 {
 public:
-    Player() : Entity("Hero", 100, 10)
+    Player() : Entity("Hero", 100, 10 ,3)
     {
 
     }
 
-    Player(int p_hp, int p_dmg) : Entity("Hero", p_hp, p_dmg)
+    Player(int p_hp, int p_dmg, int p_potions) : Entity("Hero", p_hp, p_dmg, p_potions)
     {
 
     }
@@ -127,12 +143,12 @@ public:
 class Monster : public Entity
 {
 public:
-    Monster() : Entity("Goblin", 100, 10)
+    Monster() : Entity("Goblin", 100, 10, 0)
     {
 
     }
 
-    Monster(const string& m_name, int m_hp, int m_dmg) : Entity(m_name, m_hp, m_dmg)
+    Monster(const string& m_name, int m_hp, int m_dmg, int m_potions) : Entity(m_name, m_hp, m_dmg, m_potions)
     {
 
     }
@@ -147,6 +163,7 @@ void showstats(const string& title, const Entity& target, int step = 0)
     wait(step);
     cout << "Damages : " << target.getdmg() << endl;
     wait(step);
+    cout << "Potions : " << target.getpotions() << endl;
     cout << endl;
 }
 
@@ -179,7 +196,7 @@ int readchoice(int minchoice, int maxchoice)
 
 int main()
 {
-    Player player1(100, 5);
+    Player player1(100, 5, 5);
     player1.askname();
 
     Monster monster1;
@@ -197,7 +214,7 @@ int main()
             if (!secondphase)
             {
                 wait(2000);
-                cout << "You think ?" << endl;
+                cout << "You think ? \n" << endl;
                 monster1.setstats("Fallen Soul", 250, 35);
                 wait(2000);
 
@@ -238,9 +255,20 @@ int main()
         }
         else if (choice == 2)
         {
-            player1.fullheal();
-            cout << "Good sleep to be fr" << endl;
-            cout << "You restored all your hp | You have " << player1.gethp() << " hp now" << endl << endl;
+            if (player1.isPotions())
+            {
+                player1.fullheal();
+                wait(500);
+                cout << "Good sleep to be fr" << endl;
+                player1.UsedPotions();
+                wait(200);
+                cout << "You restored all your hp.  \nYou now have " << player1.gethp() << " hp now \n You now have "<< player1.getpotions() << " Potions" <<  endl << endl;
+                wait(300);
+            }
+            else
+            {
+                cout << "You dont have any potions";
+            }
         }
         else if (choice == 3)
         {
@@ -255,7 +283,8 @@ int main()
         if (attacked && monster1.isalive())
         {
             wait(500);
-            cout << "Ennemi attack you" << endl;
+            cout << "Ennemi attack you \n" << endl;
+            wait(500);
             player1.takedamage(monster1.getdmg());
             cout << "You now have " << player1.gethp() << " hp" << endl << endl;
         }
