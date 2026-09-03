@@ -6,6 +6,7 @@
 
 // g une grosse bite
 // uhq ? 
+// oui akhi juste pr le commit
 using namespace std;
 
 void wait(int ms)
